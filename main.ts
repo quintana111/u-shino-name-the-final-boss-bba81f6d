@@ -7,29 +7,32 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ENTRY = "The Pale Verdict";
+const OUTPUT_FILENAME = "entry.txt";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-void scriptDir;
 
 function resolveOutputPath(): string {
-  const makefunDir = process.env.MAKEFUN_OUTPUT_DIR;
-  if (makefunDir) {
-    return join(makefunDir, "entry.txt");
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (outputDir) {
+    return join(outputDir, OUTPUT_FILENAME);
   }
+
   const outputPath = process.env.OUTPUT_PATH;
   if (outputPath) {
     return outputPath;
   }
+
   const arg = process.argv[2];
   if (arg) {
     if (existsSync(arg) && statSync(arg).isDirectory()) {
-      return join(arg, "entry.txt");
+      return join(arg, OUTPUT_FILENAME);
     }
     return arg;
   }
+
   return "/output/entry.txt";
 }
 
-const outPath = resolveOutputPath();
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, ENTRY, "utf8");
+const outputPath = resolveOutputPath();
+mkdirSync(dirname(outputPath), { recursive: true });
+writeFileSync(outputPath, ENTRY, "utf8");
